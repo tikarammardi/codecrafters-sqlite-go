@@ -22,7 +22,7 @@ func main() {
 			log.Fatal(err)
 		}
 
-		header := make([]byte, 100)
+		header := make([]byte, 108)
 
 		_, err = databaseFile.Read(header)
 		if err != nil {
@@ -39,7 +39,8 @@ func main() {
 
 		// TODO: Uncomment the code below to pass the first stage
 		fmt.Printf("database page size: %v", pageSize)
-		fmt.Printf("\nnumber of tables: %v", 3)
+		tables := binary.BigEndian.Uint16(header[103:105])
+		fmt.Printf("\nnumber of tables: %v", tables)
 	default:
 		fmt.Println("Unknown command", command)
 		os.Exit(1)
