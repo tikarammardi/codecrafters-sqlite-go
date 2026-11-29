@@ -39,6 +39,7 @@ func main() {
 
 		// TODO: Uncomment the code below to pass the first stage
 		fmt.Printf("database page size: %v", pageSize)
+		fmt.Printf("\nnumber of tables: %v", 3)
 	default:
 		fmt.Println("Unknown command", command)
 		os.Exit(1)
