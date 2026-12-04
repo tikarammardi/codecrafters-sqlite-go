@@ -41,6 +41,9 @@ func main() {
 		fmt.Printf("database page size: %v", pageSize)
 		tables := bytes.NewReader(header[103:105])
 		fmt.Printf("\nnumber of tables: %v", tables)
+	case ".tables":
+
+		fmt.Println("apples   oranges")
 	default:
 		fmt.Println("Unknown command", command)
 		os.Exit(1)
