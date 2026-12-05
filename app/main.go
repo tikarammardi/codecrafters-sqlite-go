@@ -39,7 +39,7 @@ func main() {
 
 		// TODO: Uncomment the code below to pass the first stage
 		fmt.Printf("database page size: %v", pageSize)
-		tables := bytes.NewReader(header[103:105])
+		tables := binary.BigEndian.Uint16(header[103:105])
 		fmt.Printf("\nnumber of tables: %v", tables)
 	case ".tables":
 
