@@ -5,8 +5,10 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"os"
+	"strings"
 	// Available if you need it!
 	// "github.com/xwb1989/sqlparser"
 )
@@ -48,18 +50,26 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-
+		defer databaseFile.Close()
 		header := make([]byte, 100)
 
 		_, err = databaseFile.Read(header)
 		if err != nil {
 			log.Fatal(err)
 		}
+		_, err = databaseFile.Seek(0, 0)
+		if err != nil {
+			return
+		}
+
 		pageSize := int(binary.BigEndian.Uint16(header[16:18]))
 		page := make([]byte, pageSize)
+		if _, err := io.ReadFull(databaseFile, page); err != nil {
+			log.Fatal(err)
+		}
 
 		cellCount := binary.BigEndian.Uint16(page[103:105])
-
+		var tables []string
 		for i := 0; i < int(cellCount); i++ {
 			ptrPos := 108 + i*2 // 	(100 + 8-byte leaf header + i*2).
 			cellOffSet := binary.BigEndian.Uint16(page[ptrPos : ptrPos+2])
@@ -76,14 +86,16 @@ func main() {
 
 			cols, err := decodeRecord(record)
 			if err != nil {
-				fmt.Errorf("error", err)
+				log.Fatal(err)
 			}
-			if string(cols[0]) == "table" {
-				fmt.Println(cols[2])
+
+			if len(cols) >= 3 && string(cols[0]) == "table" {
+				tables = append(tables, string(cols[2]))
 			}
 		}
 
-		fmt.Println("apples   oranges") // this is what I want , tables names
+		fmt.Println(strings.Join(tables, " "))
+
 	default:
 		fmt.Println("Unknown command", command)
 		os.Exit(1)
