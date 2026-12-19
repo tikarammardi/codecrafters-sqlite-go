@@ -127,6 +127,8 @@ func serialTypeSize(serialType uint64) (int, error) {
 	switch serialType {
 	case 0, 8, 9:
 		return 0, nil
+	case 1, 2, 3, 4:
+		return int(serialType), nil
 	}
 	return 0, nil
 }
