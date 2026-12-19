@@ -49,29 +49,39 @@ func main() {
 			log.Fatal(err)
 		}
 
-		pageHeader := make([]byte, 4096)
+		header := make([]byte, 100)
 
-		_, err = databaseFile.Read(pageHeader)
+		_, err = databaseFile.Read(header)
 		if err != nil {
 			log.Fatal(err)
 		}
-		cellHeader := pageHeader[3779] // size of a record varint
-		fmt.Println("size of record", cellHeader)
-		rowId := pageHeader[3780]
-		fmt.Println("rowId:", rowId)
-		recordHeader := pageHeader[3781]
-		fmt.Println("record Header:", recordHeader)
-		serialType := pageHeader[3782]
-		fmt.Println("SerialType:", serialType)
-		serialTypeName := pageHeader[3783]
-		fmt.Println("SerialTypeName:", serialTypeName)
-		serialTypeTblName := pageHeader[3784]
+		pageSize := int(binary.BigEndian.Uint16(header[16:18]))
+		page := make([]byte, pageSize)
 
-		fmt.Println("SerialTypeTblName:", serialTypeTblName)
-		rootPage := pageHeader[3785]
-		fmt.Println("rootPage varint:", rootPage)
-		serialTypeSqlVarint := binary.BigEndian.Uint64(pageHeader[3786:3788])
-		fmt.Println("sql varint: ", serialTypeSqlVarint)
+		cellCount := binary.BigEndian.Uint16(page[103:105])
+
+		for i := 0; i < int(cellCount); i++ {
+			ptrPos := 108 + i*2 // 	(100 + 8-byte leaf header + i*2).
+			cellOffSet := binary.BigEndian.Uint16(page[ptrPos : ptrPos+2])
+
+			cell := page[cellOffSet:]
+
+			payloadSize, n1 := decodeVarint(cell)
+
+			_, n2 := decodeVarint(cell[n1:])
+
+			recordStart := n1 + n2
+
+			record := cell[recordStart : recordStart+int(payloadSize)]
+
+			cols, err := decodeRecord(record)
+			if err != nil {
+				fmt.Errorf("error", err)
+			}
+			if string(cols[0]) == "table" {
+				fmt.Println(cols[2])
+			}
+		}
 
 		fmt.Println("apples   oranges") // this is what I want , tables names
 	default:
@@ -167,6 +177,9 @@ func decodeRecord(record []byte) ([][]byte, error) {
 		}
 		serialTypes = append(serialTypes, st)
 		pos += n
+	}
+	if pos != int(headerSize) {
+		return nil, errors.New("record header size mismatch")
 	}
 
 	bodyPos := int(headerSize)
