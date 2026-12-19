@@ -175,7 +175,7 @@ func decodeRecord(record []byte) ([][]byte, error) {
 	for _, st := range serialTypes {
 		size, err := serialTypeSize(st)
 		if err != nil {
-			return nil, errors.New("serial error")
+			return nil, err
 		}
 		if bodyPos < 0 || bodyPos+size > len(record) {
 			return nil, errors.New("out of bound")
