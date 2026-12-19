@@ -94,6 +94,8 @@ func main() {
 			}
 		}
 
+		tables = excludeTable(tables, "sqlite_sequence")
+
 		fmt.Println(strings.Join(tables, " "))
 
 	default:
@@ -211,4 +213,16 @@ func decodeRecord(record []byte) ([][]byte, error) {
 
 	return cols, nil
 
+}
+
+func excludeTable(tables []string, tableName string) []string {
+	result := make([]string, 0, len(tables))
+
+	for _, table := range tables {
+		if table == tableName {
+			continue
+		}
+		result = append(result, table)
+	}
+	return result
 }
