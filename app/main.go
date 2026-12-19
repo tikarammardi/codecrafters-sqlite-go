@@ -138,5 +138,13 @@ func serialTypeSize(serialType uint64) (int, error) {
 		return 0, errors.New("reserved for internal use")
 	}
 
+	if serialType%2 == 0 {
+		return int((serialType - 12) / 2), nil
+	}
+
+	if serialType%2 == 1 {
+		return int((serialType - 13) / 2), nil
+	}
+
 	return 0, nil
 }
