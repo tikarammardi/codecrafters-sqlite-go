@@ -153,7 +153,7 @@ func decodeRecord(record []byte) ([][]byte, error) {
 
 	headerSize, headerBytesRead := decodeVarint(record)
 
-	if headerBytesRead == 0 || headerSize == 0 {
+	if headerBytesRead == 0 || headerSize == 0 || int(headerSize) > len(record) {
 		return nil, errors.New("not enough record")
 	}
 
