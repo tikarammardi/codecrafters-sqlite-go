@@ -102,7 +102,7 @@ func decodeVarint(data []byte) (value uint64, bytesRead int) {
 			return value, i + 1
 		}
 		if i == 8 {
-			value = value << 8
+			value = value<<8 | uint64(b)
 			return value, i + 1
 		}
 	}
