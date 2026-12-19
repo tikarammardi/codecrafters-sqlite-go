@@ -124,5 +124,9 @@ func decodeVarint(data []byte) (value uint64, bytesRead int) {
 }
 
 func serialTypeSize(serialType uint64) (int, error) {
+	switch serialType {
+	case 0, 8, 9:
+		return 0, nil
+	}
 	return 0, nil
 }
